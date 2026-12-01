@@ -21,6 +21,7 @@ import BookDetail from './components/BookDetail.jsx';
 import ScanEditor from './components/ScanEditor.jsx';
 import CalendarView from './components/CalendarView.jsx';
 import StatsView from './components/StatsView.jsx';
+import UpdateBanner from './components/UpdateBanner.jsx';
 
 const TABS = [
   ['shelf', '📚', '책장'],
@@ -331,6 +332,8 @@ export default function App() {
           </button>
         </div>
       )}
+
+      {view.name === 'books' && <UpdateBanner />}
 
       {view.name === 'books' && (() => {
         const { backup, space } = backupReminders(data, lastBackup, usage, remindClosedAt);

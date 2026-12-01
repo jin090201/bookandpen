@@ -26,12 +26,14 @@ npm run dev
 
 ## 4. 빌드와 미리보기
 ```
-npm run build      # dist/ 생성
-npm run preview    # dist/를 로컬에서 열어 봄(보통 http://localhost:4173/)
+npm run build
+npm run preview
 ```
+- `npm run build`는 `dist/`를 만들고, `npm run preview`는 `dist/`를 로컬에서 열어 봅니다(보통 http://localhost:4173/). 명령은 Windows cmd 기준이며, 설명 주석을 붙이지 않고 한 줄씩 실행합니다.
 - `vite.config.js`의 `base: './'`로 자산 경로를 상대 경로로 만들어, 저장소 하위 경로(/bookandpen/)에서도 깨지지 않습니다.
 - 배포본과 같은 CSP를 확인하려면 개발 서버가 아니라 `preview`로 봅니다. `dist/index.html`의 `<head>`에 `Content-Security-Policy` meta가 있어야 합니다.
 - `dist/`는 커밋하지 않습니다(`.gitignore`).
+- 서비스 워커(`src/sw.js`)는 배포 빌드에서만 등록됩니다(개발 서버에서는 등록하지 않아 캐시가 꼬이지 않습니다). 빌드가 끝나면 `vite.config.js`의 플러그인이 `dist/sw.js`를 만들며 앱 파일 목록과 버전(파일 이름·내용으로 정한 해시)을 채웁니다. 오프라인 동작은 `npm run preview`로 열고 개발자 도구 Network → Offline을 켜서 확인합니다(서비스 워커는 https 또는 localhost에서만 켜져, 폰에서 PC 주소(http)로는 시험할 수 없고 배포 뒤에 확인합니다).
 
 ## 5. CSP (콘텐츠 보안 정책)
 - `vite.config.js`의 `cspPlugin`이 **빌드할 때만** `<meta http-equiv="Content-Security-Policy">`를 넣습니다. 개발 서버는 인라인 스크립트를 주입해 CSP를 넣으면 깨지기 때문입니다.
@@ -65,9 +67,15 @@ npm run preview    # dist/를 로컬에서 열어 봄(보통 http://localhost:41
 
 ## 7. 올리기 전 점검 (공개 저장소)
 커밋하지 않는 것: 비밀 값, 개인 정보, png·jpg(단 `public/` 폴더는 예외), 백업 json, `docs/test-spec.md`, `node_modules`, `dist`, `CLAUDE.local.md`. 시험에 쓴 사진도 올리지 않습니다. 커밋 이메일은 noreply 주소를 씁니다.
+- 커밋하기 전에 `git status`로 올라갈 파일을 확인하고, 개인 필사 내용·사진·비밀 값이 코드나 커밋에 들어가지 않았는지 봅니다.
+- 예시·샘플 데이터에 실제 책 문장을 길게 넣지 않습니다(저작권). 직접 쓴 짧은 문장이나 가상 문장만 씁니다.
+- 사용한 라이브러리(Tesseract.js 등)와 폰트·아이콘의 라이선스를 확인하고, 설정 → 정보의 오픈소스 안내와 맞는지 봅니다.
+- 커밋 작성자는 GitHub noreply 이메일을 씁니다.
+- `npm run build`가 성공한 뒤에 배포합니다.
 
 ## 8. 배포 후 확인
-- [ ] 배포 주소가 열리고 최신 화면(문구·기능)이 보이는가 (안 보이면 브라우저 캐시를 지우고 다시)
+- [ ] 배포 주소가 열리고 최신 화면(문구·기능)이 보이는가 (이미 열어 본 적이 있으면 서비스 워커가 이전 화면을 먼저 보여 줄 수 있어, 책장 화면 위에 "새 버전이 있어요" 띠가 뜨면 "새로고침"을 누릅니다. 띠가 안 뜨면 한 번 더 열어 봅니다)
+- [ ] 한 번 열어 본 뒤 비행기 모드에서 앱이 열리고 기록을 볼 수 있는가
 - [ ] 폰에서 사진 인식이 끝까지 되는가 (CSP 적용 상태에서의 OCR)
 - [ ] 글꼴(화면 글꼴, 손글씨)이 나오는가
 - [ ] 개발자 도구 콘솔에 `Refused to ...` 오류가 없는가
