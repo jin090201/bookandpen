@@ -3,6 +3,7 @@ import Chip from './Chip.jsx';
 import EmptyState from './EmptyState.jsx';
 import Note, { DOUBT_WARNING, RichText } from './Note.jsx';
 import Pager, { usePaging } from './Pager.jsx';
+import ReviewCard from './ReviewCard.jsx';
 import ProgressBar from './ProgressBar.jsx';
 import SearchView, { Highlight, buildPattern, findTranscriptions } from './SearchView.jsx';
 import { MonthPicker, loadCalSettings, saveCalSettings } from './CalendarView.jsx';
@@ -830,6 +831,8 @@ export function FavoritesView({
         별표를 단 문장을 모아 봐요. ({favs.length})
       </p>
 
+      <ReviewCard books={books} transcriptions={transcriptions} onOpen={onOpen} />
+
       {favs.length > 0 && !selecting && (
         <div className="mt-3 flex items-center justify-end gap-2 text-xs">
           <button
@@ -948,7 +951,7 @@ const GUIDE = [
   },
   {
     q: '3. 마음에 든 문장 모아 보기',
-    a: '필사 옆의 ☆를 누르면 ★가 되고 **즐겨찾기** 탭에 모여요.\n즐겨찾기 탭에서는 여러 개를 골라 한꺼번에 해제할 수도 있어요.',
+    a: '필사 옆의 ☆를 누르면 ★가 되고 **즐겨찾기** 탭에 모여요.\n즐겨찾기 탭에서는 여러 개를 골라 한꺼번에 해제할 수도 있어요.\n즐겨찾기 탭 위쪽의 **다시 읽어 보기**에서는 지난 필사가 하나씩 무작위로 나와요. **다른 글 보기**로 바꾸고, **책 열기**로 그 책으로 갈 수 있어요.',
     tip: '긴 필사는 4줄까지만 보여요. **더 보기**를 누르면 펼쳐져요.',
   },
   {
