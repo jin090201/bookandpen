@@ -59,6 +59,7 @@ export default function BookDetail({
   onStatusChange,
   onUpdateInfo, // ({ title, author, publisher }) => void
   onDeleteBook,
+  onMakeCard, // (item) => 문장 카드 만들기 화면 열기
 }) {
   const [shareMsg, setShareMsg] = useState(null); // 공유 대신 복사했을 때의 안내
   const [infoEditing, setInfoEditing] = useState(false); // 제목·저자·출판사 수정 중
@@ -503,6 +504,19 @@ export default function BookDetail({
                         ? '복사됨'
                         : '복사 실패'
                       : '복사'}
+                  </button>
+                  <button
+                    onClick={() =>
+                      onMakeCard({
+                        content: t.content,
+                        title: book.title,
+                        author: book.author,
+                        page: t.page ? pageText(t) : '',
+                      })
+                    }
+                    className="text-stone-600"
+                  >
+                    카드
                   </button>
                   <button
                     onClick={() => onEdit(t)}

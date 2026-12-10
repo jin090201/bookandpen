@@ -761,6 +761,7 @@ export function FavoritesView({
   onOpen,
   onToggleFavorite,
   onUnfavorite, // (ids: string[]) => 여러 개 즐겨찾기 해제
+  onMakeCard, // (item) => 문장 카드 만들기 화면 열기
 }) {
   const [selecting, setSelecting] = useState(false); // 선택 모드
   const [picked, setPicked] = useState(() => new Set()); // 선택한 필사 id
@@ -831,7 +832,7 @@ export function FavoritesView({
         별표를 단 문장을 모아 봐요. ({favs.length})
       </p>
 
-      <ReviewCard books={books} transcriptions={transcriptions} onOpen={onOpen} />
+      <ReviewCard books={books} transcriptions={transcriptions} onOpen={onOpen} onMakeCard={onMakeCard} />
 
       {favs.length > 0 && !selecting && (
         <div className="mt-3 flex items-center justify-end gap-2 text-xs">
@@ -950,9 +951,9 @@ const GUIDE = [
     tip: '페이지 숫자와 머리글은 네모에서 빼 주세요. 인식이 안 맞으면 폰의 글자 복사 기능(구글 렌즈 등)으로 복사해 붙여 넣어도 돼요.\n글자를 못 찾았다는 안내가 나오면 **다시 고르기**로 영역을 넓히거나, **직접 입력하기**로 바로 적을 수 있어요.',
   },
   {
-    q: '3. 마음에 든 문장 모아 보기',
-    a: '필사 옆의 ☆를 누르면 ★가 되고 **즐겨찾기** 탭에 모여요.\n즐겨찾기 탭에서는 여러 개를 골라 한꺼번에 해제할 수도 있어요.\n즐겨찾기 탭 위쪽의 **다시 읽어 보기**에서는 지난 필사가 하나씩 무작위로 나와요. **다른 글 보기**로 바꾸고, **책 열기**로 그 책으로 갈 수 있어요.',
-    tip: '긴 필사는 4줄까지만 보여요. **더 보기**를 누르면 펼쳐져요.',
+    q: '3. 즐겨찾기로 문장 모아 보기',
+    a: '필사 옆의 ☆를 누르면 ★가 되고 **즐겨찾기** 탭에 모여요.\n**★를 다시 누르면** 즐겨찾기에서 빠져요. 필사는 지워지지 않아요.\n즐겨찾기 탭에서는 여러 개를 골라 한꺼번에 해제할 수도 있어요.\n즐겨찾기 탭 위쪽의 **다시 읽어 보기**에서는 지난 필사가 하나씩 무작위로 나와요. **다른 글 보기**로 바꾸고, **책 열기**로 그 책으로 갈 수 있어요.\n**카드로 만들기**를 누르면 내 사진 위에 문장을 얹은 카드 이미지(PNG)를 만들 수 있어요. 책 상세의 필사 옆 **카드**에서도 만들 수 있어요.\n**사진 고르기**로 사진을 넣고 **PNG로 저장**이나 **공유**를 누르세요.',
+    tip: '긴 필사는 4줄까지만 보여요. **더 보기**를 누르면 펼쳐져요.\n카드에 쓰는 사진은 10MB 이하로 골라 주세요. 사진과 카드는 이 기기에서만 만들고 저장하지 않아요.',
   },
   {
     q: '4. 책 찾고 정리하기',

@@ -10,7 +10,7 @@ function pickRandom(list, excludeId) {
   return pool[Math.floor(Math.random() * pool.length)].transcription_id;
 }
 
-export default function ReviewCard({ books, transcriptions, onOpen }) {
+export default function ReviewCard({ books, transcriptions, onOpen, onMakeCard }) {
   const [pickedId, setPickedId] = useState(() => pickRandom(transcriptions, null));
   const [expanded, setExpanded] = useState(false);
 
@@ -61,6 +61,21 @@ export default function ReviewCard({ books, transcriptions, onOpen }) {
             className="rounded-md border border-stone-300 bg-white px-2 py-1 text-stone-700"
           >
             책 열기
+          </button>
+        )}
+        {onMakeCard && (
+          <button
+            onClick={() =>
+              onMakeCard({
+                content: t.content,
+                title: book ? book.title : '',
+                author: book ? book.author : '',
+                page: t.page ? pageText(t) : '',
+              })
+            }
+            className="rounded-md border border-stone-300 bg-white px-2 py-1 text-stone-700"
+          >
+            카드로 만들기
           </button>
         )}
       </div>

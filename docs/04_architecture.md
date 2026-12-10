@@ -28,6 +28,7 @@ flowchart TD
   Record --> GoalCard
   ScanEditor --> CropView[CropView<br/>인식할 부분 자르기]
   App --> UpdateBanner[UpdateBanner<br/>새 버전 알림]
+  App --> CardMaker[CardMaker<br/>문장 카드 만들기]
   App --> storage[(lib/storage.js<br/>LocalStorage)]
 ```
 공통 조각: Pager(목록 5개씩 나누기), Chip, Note(팁·주의 상자), EmptyState, ProgressBar.

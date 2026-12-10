@@ -22,6 +22,7 @@ import ScanEditor from './components/ScanEditor.jsx';
 import CalendarView from './components/CalendarView.jsx';
 import StatsView from './components/StatsView.jsx';
 import UpdateBanner from './components/UpdateBanner.jsx';
+import CardMaker from './components/CardMaker.jsx';
 
 const TABS = [
   ['shelf', '📚', '책장'],
@@ -55,6 +56,10 @@ export default function App() {
   viewRef.current = view;
   // 필사 화면이 "쓰던 내용이 있으니 나가기 전에 확인하라"고 알려 주는 함수입니다(없으면 그냥 나감).
   const leaveGuardRef = useRef(null);
+  // 문장 카드 만들기 화면(위에 덮어 띄우는 화면)입니다. 열 때 기록을 한 칸 쌓아 폰 뒤로가기로 닫을 수 있습니다.
+  const [card, setCard] = useState(null);
+  const cardRef = useRef(null);
+  cardRef.current = card;
   const depthOf = (v) => (v.name === 'scan' ? 2 : v.name === 'book' ? 1 : 0);
 
   useEffect(() => {
@@ -64,6 +69,11 @@ export default function App() {
       /* 무시 */
     }
     const onPop = (e) => {
+      // 카드 화면이 열려 있으면 뒤로가기는 카드 화면만 닫습니다.
+      if (cardRef.current) {
+        setCard(null);
+        return;
+      }
       const cur = viewRef.current;
       // 쓰던 내용을 버리고 나가는지 확인하고, 취소하면 필사 화면의 기록을 다시 쌓아 머뭅니다.
       if (cur.name === 'scan' && leaveGuardRef.current && !leaveGuardRef.current()) {
@@ -89,6 +99,14 @@ export default function App() {
     setView(next);
   };
   const goBack = () => window.history.back();
+  const openCard = (item) => {
+    try {
+      window.history.pushState({ view: viewRef.current, card: true }, '');
+    } catch {
+      /* 무시 */
+    }
+    setCard(item);
+  };
   // 첫 화면(책장)까지 한 번에 돌아갑니다.
   const goHome = () => {
     setTab('shelf');
@@ -400,6 +418,7 @@ export default function App() {
           onOpen={(bookId) => navigate({ name: 'book', bookId })}
           onToggleFavorite={toggleFavorite}
           onUnfavorite={unfavoriteMany}
+          onMakeCard={openCard}
         />
       )}
 
@@ -456,6 +475,7 @@ export default function App() {
           onClearTranscriptions={() => clearTranscriptions(book.book_id)}
           onStatusChange={(s) => updateBookStatus(book.book_id, s)}
           onUpdateInfo={(info) => updateBookInfo(book.book_id, info)}
+          onMakeCard={openCard}
           onDeleteBook={() => {
             deleteBook(book.book_id);
             goBack();
@@ -478,6 +498,8 @@ export default function App() {
           }}
         />
       )}
+
+      {card && <CardMaker item={card} onClose={goBack} />}
 
       {view.name === 'books' && (
         <nav className="fixed inset-x-0 bottom-0 z-10 mx-auto grid max-w-md grid-cols-4 border-t border-stone-200 bg-white">
