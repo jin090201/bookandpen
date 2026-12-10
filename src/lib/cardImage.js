@@ -13,6 +13,16 @@ export const CARD_SIZES = [
 ];
 
 // 글자 색(밝게/어둡게)과 사진 위에 덮는 막, 사진이 없을 때의 바탕색
+// 사진이 없을 때 쓰는 파스텔 바탕색. 모두 밝은 바탕이라 어두운 글자(tone: 'dark')와 짝입니다.
+export const CARD_COLORS = [
+  { id: 'cream', label: '크림', bg: '#fbf3e4', tone: 'dark' },
+  { id: 'pink', label: '분홍', bg: '#f9dfe3', tone: 'dark' },
+  { id: 'peach', label: '살구', bg: '#fbe3d0', tone: 'dark' },
+  { id: 'mint', label: '민트', bg: '#dcf0e6', tone: 'dark' },
+  { id: 'sky', label: '하늘', bg: '#dbe9f6', tone: 'dark' },
+  { id: 'lavender', label: '라벤더', bg: '#e7e0f5', tone: 'dark' },
+];
+
 export const CARD_TONES = {
   light: { label: '밝은 글자', text: '#ffffff', sub: 'rgba(255,255,255,0.8)', veil: 'rgba(20,16,12,0.52)', plain: '#2b2622' },
   dark: { label: '어두운 글자', text: '#2b2622', sub: 'rgba(43,38,34,0.75)', veil: 'rgba(255,255,255,0.62)', plain: '#f5eee3' },
@@ -110,7 +120,7 @@ export async function waitFont(fontId, text) {
  * 카드를 canvas에 그립니다.
  * @param {HTMLCanvasElement} canvas
  * @param {{content:string, title:string, author:string, page:string}} item
- * @param {{photo:(HTMLImageElement|null), tone:'light'|'dark', size:string, fontId:string}} opt
+ * @param {{photo:(HTMLImageElement|null), tone:'light'|'dark', bg?:string, size:string, fontId:string}} opt
  */
 export function drawCard(canvas, item, opt) {
   const tone = CARD_TONES[opt.tone] || CARD_TONES.light;
@@ -126,7 +136,7 @@ export function drawCard(canvas, item, opt) {
     ctx.fillStyle = tone.veil;
     ctx.fillRect(0, 0, CARD_W, CARD_H);
   } else {
-    ctx.fillStyle = tone.plain;
+    ctx.fillStyle = opt.bg || tone.plain;
     ctx.fillRect(0, 0, CARD_W, CARD_H);
   }
 

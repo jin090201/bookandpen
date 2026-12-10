@@ -8,6 +8,7 @@ import ProgressBar from './ProgressBar.jsx';
 import SearchView, { Highlight, buildPattern, findTranscriptions } from './SearchView.jsx';
 import { MonthPicker, loadCalSettings, saveCalSettings } from './CalendarView.jsx';
 import { buildReadingDocument } from '../lib/calendarExport.js';
+import { MAX_PHOTO_BYTES, resizePhoto } from '../lib/cardImage.js';
 import { dayKey, dotDate, fileStamp } from '../lib/date.js';
 import {
   ACCENT_OPTIONS,
@@ -25,6 +26,7 @@ import {
   addRecentSearch,
   buildBackup,
   clearGoals,
+  clearPhoto,
   clearRecentSearches,
   countChars,
   coverColors,
@@ -37,9 +39,11 @@ import {
   parseBackup,
   planImport,
   removeRecentSearch,
+  savePhoto,
   showLimitCount,
   storageUsage,
   updateSettings,
+  usePhoto,
   useSettings,
 } from '../lib/storage.js';
 
@@ -952,8 +956,8 @@ const GUIDE = [
   },
   {
     q: '3. 즐겨찾기로 문장 모아 보기',
-    a: '필사 옆의 ☆를 누르면 ★가 되고 **즐겨찾기** 탭에 모여요.\n**★를 다시 누르면** 즐겨찾기에서 빠져요. 필사는 지워지지 않아요.\n즐겨찾기 탭에서는 여러 개를 골라 한꺼번에 해제할 수도 있어요.\n즐겨찾기 탭 위쪽의 **다시 읽어 보기**에서는 지난 필사가 하나씩 무작위로 나와요. **다른 글 보기**로 바꾸고, **책 열기**로 그 책으로 갈 수 있어요.\n**카드로 만들기**를 누르면 내 사진 위에 문장을 얹은 카드 이미지(PNG)를 만들 수 있어요. 책 상세의 필사 옆 **카드**에서도 만들 수 있어요.\n**사진 고르기**로 사진을 넣고 **PNG로 저장**이나 **공유**를 누르세요.',
-    tip: '긴 필사는 4줄까지만 보여요. **더 보기**를 누르면 펼쳐져요.\n카드에 쓰는 사진은 10MB 이하로 골라 주세요. 사진과 카드는 이 기기에서만 만들고 저장하지 않아요.',
+    a: '필사 옆의 ☆를 누르면 ★가 되고 **즐겨찾기** 탭에 모여요.\n**★를 다시 누르면** 즐겨찾기에서 빠져요. 필사는 지워지지 않아요.\n즐겨찾기 탭에서는 여러 개를 골라 한꺼번에 해제할 수도 있어요.\n즐겨찾기 탭 위쪽의 **다시 읽어 보기**에서는 지난 필사가 하나씩 무작위로 나와요. **다른 글 보기**로 바꾸고, **책 열기**로 그 책으로 갈 수 있어요.\n**카드로 만들기**를 누르면 사진 위에 문장을 얹은 카드 이미지(PNG)를 만들 수 있어요. 책 상세의 필사 옆 **카드**에서도 만들 수 있어요.\n**사진 고르기**로 사진을 넣고 **PNG로 저장**이나 **공유**를 누르세요.\n사진 없이 만들 때는 **바탕색**을 고를 수 있어요.',
+    tip: '긴 필사는 4줄까지만 보여요. **더 보기**를 누르면 펼쳐져요.\n카드 화면에서 고른 사진은 10MB 이하로 골라 주세요. 고른 사진과 카드는 저장하지 않으니, 계속 쓸 사진은 설정의 **카드 기본 사진**에 넣어 두세요.',
   },
   {
     q: '4. 책 찾고 정리하기',
@@ -972,8 +976,8 @@ const GUIDE = [
   },
   {
     q: '7. 화면 바꾸기',
-    a: '**글자 크기**와 **글꼴**, 그리고 **화면 구성 편집**의 색 테마, 포인트 색, 표지 모양을 바꿀 수 있어요.\n바꾸면 바로 적용돼요.',
-    tip: '화면 구성 편집에는 미리보기가 위쪽에 붙어 있어서, 옵션을 바꾸면 바로 어떻게 보이는지 확인할 수 있어요.',
+    a: '**글자 크기**와 **글꼴**, 그리고 **화면 구성 편집**의 색 테마, 포인트 색, 표지 모양을 바꿀 수 있어요.\n바꾸면 바로 적용돼요.\n**카드 기본 사진**에서 사진 1장을 고르면 문장 카드를 만들 때 처음 쓰는 사진이 돼요.\n**지우기**로 사진을 지울 수 있어요.',
+    tip: '화면 구성 편집에는 미리보기가 위쪽에 붙어 있어서, 옵션을 바꾸면 바로 어떻게 보이는지 확인할 수 있어요.\n카드 기본 사진은 10MB 이하 사진을 줄여서 이 기기에만 저장하고, 백업에는 들어가지 않아요.',
   },
   {
     q: '8. 설정 항목 접고 펼치기',
@@ -1183,7 +1187,41 @@ export function SettingsView({ data, onImport, onClearAll }) {
   const settings = useSettings();
   const change = (patch) => updateSettings(patch); // 저장 + 바로 적용
   // 처음에는 '화면 구성 편집'만 펼쳐 둬요 (설정 탭에 들어올 때마다 처음 상태로 돌아가요)
-  const [open, setOpen] = useState({ font: false, screen: true, backup: false, guide: false, info: false });
+  const [open, setOpen] = useState({ font: false, screen: true, photo: false, backup: false, guide: false, info: false });
+  // 카드 기본 사진: 문장 카드를 만들 때 처음 쓰는 줄인 사진 1장
+  const photo = usePhoto();
+  const photoRef = useRef(null);
+  const [photoMsg, setPhotoMsg] = useState('');
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const pickMyPhoto = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setPhotoMsg('사진 파일만 고를 수 있어요.');
+      return;
+    }
+    if (file.size > MAX_PHOTO_BYTES) {
+      setPhotoMsg('사진이 너무 커요. 10MB 이하로 골라 주세요.');
+      return;
+    }
+    setPhotoBusy(true);
+    try {
+      const src = await resizePhoto(file, 1080, 0.75);
+      if (savePhoto(src)) setPhotoMsg('카드 기본 사진을 저장했어요.');
+      else setPhotoMsg('저장 공간이 부족해서 저장하지 못했어요. 기존 사진은 그대로예요.');
+    } catch {
+      setPhotoMsg('사진을 읽지 못했어요. 다른 사진으로 해 보세요.');
+    } finally {
+      setPhotoBusy(false);
+    }
+  };
+  const removeMyPhoto = () => {
+    if (window.confirm('카드 기본 사진을 지울까요? 카드 화면에서 처음 쓰는 사진이 없어져요. 기록은 그대로예요.')) {
+      clearPhoto();
+      setPhotoMsg('카드 기본 사진을 지웠어요.');
+    }
+  };
   const toggle = (k) => setOpen((o) => ({ ...o, [k]: !o[k] }));
   const sizeLabel = SIZE_OPTIONS.find((o) => o.id === settings.size)?.label;
   const themeLabel = THEME_OPTIONS.find((o) => o.id === settings.theme)?.label;
@@ -1320,6 +1358,8 @@ export function SettingsView({ data, onImport, onClearAll }) {
     <div className="px-4 pt-6">
       <h1 className="font-body text-2xl font-bold">설정</h1>
       <p className="mt-1 text-xs text-stone-500">항목 이름을 누르면 펼치고 접을 수 있어요.</p>
+
+      <input ref={photoRef} type="file" accept="image/*" onChange={pickMyPhoto} className="hidden" />
 
       <Section
         title="글자 설정"
@@ -1534,6 +1574,43 @@ export function SettingsView({ data, onImport, onClearAll }) {
             상태 배지
           </ChoiceButton>
         </div>
+      </Section>
+
+      <Section
+        title="카드 기본 사진"
+        summary={photo ? '저장됨' : '없음'}
+        open={open.photo}
+        onToggle={() => toggle('photo')}
+      >
+        <p className="text-xs leading-relaxed text-stone-500">
+          문장 카드를 만들 때 처음 쓰는 사진이에요. 카드 화면에서 다른 사진으로 바꿀 수도 있어요.
+        </p>
+        {photo && (
+          <img src={photo.src} alt="카드 기본 사진 미리보기" className="mt-3 h-28 w-full rounded-lg object-cover" />
+        )}
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <button
+            onClick={() => {
+              photoRef.current?.click();
+            }}
+            disabled={photoBusy}
+            className="rounded-md border border-stone-300 bg-white px-2 py-1 text-xs text-stone-700 disabled:opacity-40"
+          >
+            {photo ? '다른 사진 고르기' : '사진 고르기'}
+          </button>
+          {photo && (
+            <button
+              onClick={removeMyPhoto}
+              className="rounded-md border border-stone-300 bg-white px-2 py-1 text-xs text-red-500"
+            >
+              지우기
+            </button>
+          )}
+        </div>
+        {photoMsg && <p className="mt-2 text-xs text-stone-600">{photoMsg}</p>}
+        <p className="mt-2 text-xs leading-relaxed text-stone-400">
+          10MB 이하 사진을 줄여서 이 기기에만 1장 저장해요. 백업에는 들어가지 않아요.
+        </p>
       </Section>
 
       <Section title="데이터" open={open.backup} onToggle={() => toggle('backup')}>

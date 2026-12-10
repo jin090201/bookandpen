@@ -738,3 +738,57 @@ if (typeof window !== 'undefined' && window.matchMedia) {
       if (s.theme === 'auto') applySettings(s);
     });
 }
+
+// ───────────── 카드 기본 사진 (문장 카드를 만들 때 처음 쓰는 사진) ─────────────
+// 줄인 사진 1장(JPEG 주소)을 따로 저장합니다. 백업에는 넣지 않고, 기록과 별개로 지울 수 있습니다.
+const PHOTO_KEY = 'reading-notes:photo:v1';
+const PHOTO_EVENT = 'bookandpen:photo';
+
+// 저장된 카드 기본 사진을 읽습니다. 값이 없거나 사진 주소가 아니면 null입니다. 예전 값 banner·bg·pos는 읽지 않습니다.
+export function loadPhoto() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(PHOTO_KEY) || 'null');
+    if (!raw || typeof raw.src !== 'string' || !raw.src.startsWith('data:image/')) return null;
+    return { src: raw.src };
+  } catch {
+    return null;
+  }
+}
+
+// 카드 기본 사진을 저장합니다. 성공하면 true, 저장 공간이 모자라면 false를 돌려줍니다(기존 사진은 그대로).
+export function savePhoto(src) {
+  try {
+    localStorage.setItem(PHOTO_KEY, JSON.stringify({ src }));
+    window.dispatchEvent(new Event(PHOTO_EVENT));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function clearPhoto() {
+  try {
+    localStorage.removeItem(PHOTO_KEY);
+  } catch {
+    /* 저장 실패는 무시 */
+  }
+  window.dispatchEvent(new Event(PHOTO_EVENT));
+}
+
+// 카드 기본 사진이 바뀌면 책장 같은 다른 화면도 바로 다시 그려지도록 하는 훅
+export function usePhoto() {
+  const [photo, setPhoto] = useState(loadPhoto);
+  useEffect(() => {
+    const sync = () => setPhoto(loadPhoto());
+    const onStorage = (e) => {
+      if (e.key === PHOTO_KEY || e.key === null) sync();
+    };
+    window.addEventListener(PHOTO_EVENT, sync);
+    window.addEventListener('storage', onStorage);
+    return () => {
+      window.removeEventListener(PHOTO_EVENT, sync);
+      window.removeEventListener('storage', onStorage);
+    };
+  }, []);
+  return photo;
+}

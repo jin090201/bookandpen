@@ -45,13 +45,13 @@ flowchart LR
   E --> G
   G --> H[(saveData<br/>LocalStorage)]
 ```
-- 사진은 저장하지 않고 글자만 저장합니다.
+- 필사 사진은 저장하지 않고 글자만 저장합니다. 설정의 "카드 기본 사진" 1장만 줄여서 따로 저장합니다.
 - 처음 한 번은 OCR 엔진과 언어 데이터를 인터넷에서 내려받고, 이후 서비스 워커가 저장해 둡니다.
 
 > 용어: **서비스 워커**는 브라우저 안에서 따로 도는 작은 프로그램으로, 앱 파일을 저장해 인터넷이 없어도 앱이 열리게 합니다.
 
 ## 4. 저장소 키
-`reading-notes:v1`(책·필사), `:settings:v1`, `:calendar:v1`, `:backup:v1`, `:remind:v1`, `:search:v1`, `:goal:v1`, `:v1:corrupt`. 필드는 [database.md](database.md)를 봅니다.
+`reading-notes:v1`(책·필사), `:settings:v1`, `:calendar:v1`, `:backup:v1`, `:remind:v1`, `:search:v1`, `:goal:v1`, `:photo:v1`, `:v1:corrupt`. 필드는 [database.md](database.md)를 봅니다.
 
 ## 5. 위험·한계
 데이터 소실, 시간대, 용량, OCR 품질은 [architecture.md 5장](architecture.md)에 표로 정리돼 있습니다.

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { useSettings } from '../lib/storage.js';
+import { loadPhoto, usePhoto, useSettings } from '../lib/storage.js';
 import {
   CARD_SIZES,
+  CARD_COLORS,
   CARD_TONES,
   MAX_PHOTO_BYTES,
   canvasToBlob,
@@ -18,8 +19,13 @@ export default function CardMaker({ item, onClose }) {
   const settings = useSettings();
   const canvasRef = useRef(null);
   const fileRef = useRef(null);
-  const [photoSrc, setPhotoSrc] = useState(null); // 고른 사진(줄인 JPEG 주소), 없으면 색 바탕
+  const mine = usePhoto(); // 설정의 "카드 기본 사진"
+  // 처음에는 설정의 카드 기본 사진이 있으면 그 사진으로 시작합니다. 고른 사진(줄인 JPEG 주소)이 없으면 바탕색입니다.
+  const [photoSrc, setPhotoSrc] = useState(() => loadPhoto()?.src ?? null);
   const [tone, setTone] = useState('light');
+  const [colorId, setColorId] = useState('cream'); // 사진이 없을 때의 바탕색
+  const color = CARD_COLORS.find((c) => c.id === colorId) || CARD_COLORS[0];
+  const useTone = photoSrc ? tone : color.tone; // 바탕색은 어울리는 글자색이 정해져 있습니다(파스텔은 모두 어두운 글자)
   const [size, setSize] = useState('md');
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
@@ -38,12 +44,12 @@ export default function CardMaker({ item, onClose }) {
         }
       }
       if (!alive || !canvasRef.current) return;
-      drawCard(canvasRef.current, item, { photo, tone, size, fontId: settings.bodyFont });
+      drawCard(canvasRef.current, item, { photo, tone: useTone, bg: color.bg, size, fontId: settings.bodyFont });
     })();
     return () => {
       alive = false;
     };
-  }, [item, photoSrc, tone, size, settings.bodyFont]);
+  }, [item, photoSrc, useTone, color, size, settings.bodyFont]);
 
   const pickPhoto = async (e) => {
     const file = e.target.files?.[0];
@@ -122,7 +128,7 @@ export default function CardMaker({ item, onClose }) {
 
         <canvas
           ref={canvasRef}
-          className="mt-3 w-full rounded-lg border border-stone-200 shadow-sm"
+          className="mt-3 w-full rounded-lg border border-stone-300 shadow-lg"
           style={{ aspectRatio: '1080 / 1350' }}
           aria-label="카드 미리보기"
         />
@@ -137,25 +143,50 @@ export default function CardMaker({ item, onClose }) {
             >
               {photoSrc ? '다른 사진 고르기' : '사진 고르기'}
             </button>
+            {mine && photoSrc !== mine.src && (
+              <button
+                onClick={() => setPhotoSrc(mine.src)}
+                className="rounded-md border border-stone-300 bg-white px-2 py-1 text-xs text-stone-700"
+              >
+                기본 사진 쓰기
+              </button>
+            )}
             {photoSrc && (
               <button
                 onClick={() => setPhotoSrc(null)}
                 className="rounded-md border border-stone-300 bg-white px-2 py-1 text-xs text-stone-700"
               >
-                색 바탕으로
+                바탕색으로
               </button>
             )}
             <input ref={fileRef} type="file" accept="image/*" onChange={pickPhoto} className="hidden" />
-            <p className="basis-full pl-12 text-xs text-stone-400">10MB 이하 사진 · 사진은 저장하지 않아요.</p>
+            <p className="basis-full pl-12 text-xs text-stone-400">10MB 이하 사진 · 여기서 고른 사진은 저장하지 않아요.</p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="w-10 text-xs text-stone-500">글자색</span>
-            {Object.entries(CARD_TONES).map(([id, t]) => (
-              <Chip key={id} active={tone === id} onClick={() => setTone(id)}>
-                {t.label}
-              </Chip>
-            ))}
-          </div>
+          {photoSrc ? (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="w-10 text-xs text-stone-500">글자색</span>
+              {Object.entries(CARD_TONES).map(([id, t]) => (
+                <Chip key={id} active={tone === id} onClick={() => setTone(id)}>
+                  {t.label}
+                </Chip>
+              ))}
+            </div>
+          ) : (
+            <div className="flex items-start gap-2">
+              <span className="w-10 pt-1 text-xs text-stone-500">바탕색</span>
+              <div className="grid grid-cols-3 gap-2">
+              {CARD_COLORS.map((c) => (
+                <Chip key={c.id} active={colorId === c.id} onClick={() => setColorId(c.id)}>
+                  <span
+                    className="mr-1 inline-block h-3 w-3 rounded-full border border-stone-300 align-middle"
+                    style={{ backgroundColor: c.bg }}
+                  />
+                  {c.label}
+                </Chip>
+              ))}
+              </div>
+            </div>
+          )}
           <div className="flex flex-wrap items-center gap-2">
             <span className="w-10 text-xs text-stone-500">크기</span>
             {CARD_SIZES.map((s) => (
@@ -180,7 +211,7 @@ export default function CardMaker({ item, onClose }) {
         {msg && <p className="mt-2 text-xs text-stone-600">{msg}</p>}
         <div className="mt-3 space-y-1 text-xs leading-relaxed text-stone-400">
           <p>저장되는 카드는 PNG 이미지예요.</p>
-          <p>사진과 카드는 이 기기에서만 만들고 앱에는 저장하지 않아요.</p>
+          <p>여기서 고른 사진과 카드는 이 기기에서만 만들고 앱에는 저장하지 않아요.</p>
           <p>책의 문장을 다른 사람에게 보여 줄 때는 저작권에 유의해 주세요.</p>
         </div>
       </div>

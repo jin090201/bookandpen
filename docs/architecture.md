@@ -10,7 +10,7 @@
  │   ├─ components/ .... BookList(책장·즐겨찾기·설정), BookDetail, ScanEditor, CropView(인식할 부분 자르기), CalendarView(독서 달력), StatsView(통계), SearchView(책장 검색의 필사 결과),
  │   │                    공통: Pager(목록 나누기, 한 화면 5개는 LIST_PAGE_SIZE 한 곳), Chip(선택 칩), Note(굵은 글씨·팁·주의 상자), EmptyState(빈 화면 안내 카드), UpdateBanner(새 버전 알림 띠), ProgressBar(책별 진행률 막대), ReviewCard(즐겨찾기 탭의 다시 읽어 보기 카드), CardMaker(문장 카드 이미지 만들기)
  │   └─ lib/ ........... storage(저장·백업·설정·내보내기·종류 거르기·페이지 표기), date(날짜 표기), calendarExport(읽기용 문서 만들기), cardImage(문장 카드 그리기), ocr, postprocess
- ├─ LocalStorage ....... 기록(reading-notes:v1), 설정(reading-notes:settings:v1), 달력 설정(reading-notes:calendar:v1), 마지막 백업 시각(reading-notes:backup:v1), 알림 띠를 닫은 시각(reading-notes:remind:v1), 최근 검색어(reading-notes:search:v1), 올해 완독 목표(reading-notes:goal:v1), 깨진 기록 원본 보관(reading-notes:v1:corrupt)
+ ├─ LocalStorage ....... 기록(reading-notes:v1), 설정(reading-notes:settings:v1), 달력 설정(reading-notes:calendar:v1), 마지막 백업 시각(reading-notes:backup:v1), 알림 띠를 닫은 시각(reading-notes:remind:v1), 최근 검색어(reading-notes:search:v1), 올해 완독 목표(reading-notes:goal:v1), 깨진 기록 원본 보관(reading-notes:v1:corrupt), 카드 기본 사진 1장(reading-notes:photo:v1)
  ├─ Tesseract.js ....... 브라우저 안 OCR (kor+eng)
  └─ (외부) 언어 데이터·구글 폰트 내려받기 (인터넷)
 서버 없음 → GitHub Pages가 정적 파일만 제공
@@ -46,7 +46,7 @@
 |---|---|---|
 | 데이터 소실 | 브라우저 데이터 삭제 시 기록 사라짐 | 백업 내보내기·가져오기, 안내 문구 |
 | 시간대 | 기록 시각은 UTC로 저장하고 달력·통계는 기기의 현재 시간대 날짜로 묶음 | 한국에서만 쓰면 문제없음. 다른 시간대의 기기에서 열면 같은 기록이 하루 다르게 묶일 수 있음(알려진 한계, 기록 날짜를 따로 저장하는 방식은 해외 사용이 생기면 검토). 책장의 "오늘 / N일 전"은 달력과 같은 날짜 기준 |
-| 용량 | LocalStorage 약 5MB | 텍스트만 저장, 저장 실패 경고, 입력 한도(본문 5,000자·메모 500자·책 제목 100자·저자 50자·출판사 50자·사진 10MB), 80% 이상 사용 시 백업 알림 |
+| 용량 | LocalStorage 약 5MB | 기록은 텍스트만 저장(사진은 설정의 "카드 기본 사진" 1장만 줄여서 저장), 저장 실패 경고, 입력 한도(본문 5,000자·메모 500자·책 제목 100자·저자 50자·출판사 50자·사진 10MB), 80% 이상 사용 시 백업 알림 |
 | 실수로 삭제 | 확인 창 후에도 되돌리고 싶을 수 있음 | 삭제 직후 10초간 되돌리기, 연속 삭제는 최대 5개까지 쌓아 최근 것부터 한 개씩 되돌림 (모든 기록 삭제는 제외) |
 | OCR 품질 | 곡면 페이지·흐린 사진, 뒷면 글자 비침·그림자, 영문 뒤에 붙은 한글 조사에서 오인식 | 해상도 2800px, 흑백·대비 보정, 인식할 부분 자르기, 폰 글자 복사 안내, 직접 수정 UI, 신뢰도가 낮은 단어 확인 목록(글자 하나가 비슷한 글자로 바뀐 오류는 엔진이 높은 신뢰도로 내놓아 잡지 못함) |
 | 오프라인 | 인터넷이 없으면 앱이 안 열릴 수 있음 | 서비스 워커(src/sw.js)가 한 번 접속한 뒤 앱 파일을 저장해 앱이 열림. 새 버전은 "새 버전이 있어요" 띠(UpdateBanner)로 알리고 사용자가 "새로고침"을 눌러야 교체(skipWaiting은 그때만). 개발 서버에서는 등록하지 않음. OCR 엔진·언어 데이터(cdn.jsdelivr.net)와 글꼴(Google Fonts)은 처음 받을 때 별도 저장소(bookandpen-ext-v1, 앱 버전이 바뀌어도 지우지 않음)에 함께 저장해, 한 번 온라인에서 인식해 본 뒤에는 오프라인에서도 인식·글꼴이 됨(허용한 세 주소만 저장, 글꼴 CSS는 저장분을 쓰고 뒤에서 새로 받음). 홈 화면에 추가할 수 있도록 public/manifest.webmanifest(이름 북앤펜, 단독 화면 standalone)와 아이콘(icon-192.png, icon-512.png, apple-touch-icon.png)을 index.html에서 연결함. 처음 한 번은 인터넷이 필요함 |
