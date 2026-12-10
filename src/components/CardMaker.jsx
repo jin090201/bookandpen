@@ -13,6 +13,10 @@ import {
 } from '../lib/cardImage.js';
 import Chip from './Chip.jsx';
 
+// 공유·저장이 막힐 때 보여 주는 안내입니다(사용 방법 3번과 같은 문장).
+const KAKAO_NOTE =
+  '카카오톡 링크로 열면 공유나 저장이 안 될 수 있어요. 크롬이나 삼성 인터넷으로 열어 주세요.';
+
 // 필사 하나를 사진 위에 얹어 PNG 카드로 만드는 화면입니다.
 // 사진과 카드는 저장하지 않고, 이 화면을 닫으면 사라집니다.
 export default function CardMaker({ item, onClose }) {
@@ -106,13 +110,13 @@ export default function CardMaker({ item, onClose }) {
     try {
       const file = await makeFile();
       if (!canShareFile(file)) {
-        setMsg('이 기기에서는 공유가 안 돼요. 저장해서 보내 주세요.');
+        setMsg(KAKAO_NOTE);
         return;
       }
       await navigator.share({ files: [file] });
     } catch (err) {
       if (err?.name === 'AbortError') return; // 공유 창을 닫음
-      setMsg('공유하지 못했어요. 저장해서 보내 주세요.');
+      setMsg(KAKAO_NOTE);
     }
   };
 
@@ -211,6 +215,7 @@ export default function CardMaker({ item, onClose }) {
         {msg && <p className="mt-2 text-xs text-stone-600">{msg}</p>}
         <div className="mt-3 space-y-1 text-xs leading-relaxed text-stone-400">
           <p>저장되는 카드는 PNG 이미지예요.</p>
+          <p>{KAKAO_NOTE}</p>
           <p>여기서 고른 사진과 카드는 이 기기에서만 만들고 앱에는 저장하지 않아요.</p>
           <p>책의 문장을 다른 사람에게 보여 줄 때는 저작권에 유의해 주세요.</p>
         </div>
