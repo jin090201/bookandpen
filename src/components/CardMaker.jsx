@@ -16,6 +16,9 @@ import Chip from './Chip.jsx';
 // 공유·저장이 막힐 때 보여 주는 안내입니다(사용 방법 3번과 같은 문장).
 const KAKAO_NOTE =
   '카카오톡 링크로 열면 공유나 저장이 안 될 수 있어요. 크롬이나 삼성 인터넷으로 열어 주세요.';
+// 카카오톡 내장 브라우저로 열었는지 확인합니다(접속 정보에 KAKAOTALK이 들어 있음).
+// 맞으면 저장 버튼 위에 안내를 눈에 띄게 보여 주고, 버튼은 막지 않습니다.
+const IN_KAKAO = typeof navigator !== 'undefined' && /KAKAOTALK/i.test(navigator.userAgent);
 
 // 필사 하나를 사진 위에 얹어 PNG 카드로 만드는 화면입니다.
 // 사진과 카드는 저장하지 않고, 이 화면을 닫으면 사라집니다.
@@ -201,6 +204,11 @@ export default function CardMaker({ item, onClose }) {
           </div>
         </div>
 
+        {IN_KAKAO && (
+          <p className="mt-4 rounded-lg border-l-4 border-amber-400 bg-amber-400/10 px-3 py-2 text-sm font-semibold leading-relaxed text-stone-700">
+            {KAKAO_NOTE}
+          </p>
+        )}
         <div className="mt-4 flex gap-2">
           <button onClick={save} className="flex-1 rounded-lg bg-accent py-2.5 text-sm font-semibold text-on-accent">
             PNG로 저장
@@ -215,7 +223,7 @@ export default function CardMaker({ item, onClose }) {
         {msg && <p className="mt-2 text-xs text-stone-600">{msg}</p>}
         <div className="mt-3 space-y-1 text-xs leading-relaxed text-stone-400">
           <p>저장되는 카드는 PNG 이미지예요.</p>
-          <p>{KAKAO_NOTE}</p>
+          {!IN_KAKAO && <p>{KAKAO_NOTE}</p>}
           <p>여기서 고른 사진과 카드는 이 기기에서만 만들고 앱에는 저장하지 않아요.</p>
           <p>책의 문장을 다른 사람에게 보여 줄 때는 저작권에 유의해 주세요.</p>
         </div>
