@@ -37,6 +37,10 @@ coverage/
 !public/**/*.jpg
 !public/**/*.jpeg
 !public/**/*.png
+# 문서용 화면 캡처는 docs/images 폴더에 둡니다(개인 기록이 보이지 않게 가상 데이터로 찍을 것)
+!docs/images/**/*.jpg
+!docs/images/**/*.jpeg
+!docs/images/**/*.png
 
 # 테스트 명세 문서(테스트 관련 파일은 올리지 않기로 함)
 docs/test-spec.md
