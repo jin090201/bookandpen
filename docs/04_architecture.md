@@ -6,7 +6,7 @@
 ```
 bookandpen/
 ├─ index.html, vite.config.js, tailwind.config.js
-├─ public/            아이콘 3개, manifest.webmanifest (홈 화면 추가용)
+├─ public/            아이콘 3개, manifest.webmanifest (홈 화면 추가용), og-image.png (링크 미리보기용)
 ├─ src/
 │  ├─ main.jsx, App.jsx     상태(data)·화면 전환·데이터 변경 함수
 │  ├─ sw.js                 서비스 워커 원본(빌드 때 dist/sw.js로 생성)
