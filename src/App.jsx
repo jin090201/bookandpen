@@ -69,12 +69,14 @@ export default function App() {
       /* 무시 */
     }
     const onPop = (e) => {
+      const cur = viewRef.current;
       // 카드 화면이 열려 있으면 뒤로가기는 카드 화면만 닫습니다.
+      // 카드 화면의 "첫 화면"으로 여러 칸을 돌아온 경우(도착한 화면 깊이가 다름)에는 화면도 함께 옮깁니다.
       if (cardRef.current) {
         setCard(null);
-        return;
+        const target = e.state?.view || { name: 'books' };
+        if (depthOf(target) === depthOf(cur)) return;
       }
-      const cur = viewRef.current;
       // 쓰던 내용을 버리고 나가는지 확인하고, 취소하면 필사 화면의 기록을 다시 쌓아 머뭅니다.
       if (cur.name === 'scan' && leaveGuardRef.current && !leaveGuardRef.current()) {
         try {
@@ -110,7 +112,8 @@ export default function App() {
   // 첫 화면(책장)까지 한 번에 돌아갑니다.
   const goHome = () => {
     setTab('shelf');
-    const depth = depthOf(viewRef.current);
+    // 카드 화면이 열려 있으면 그 기록 한 칸도 함께 돌아갑니다.
+    const depth = depthOf(viewRef.current) + (cardRef.current ? 1 : 0);
     if (depth > 0) window.history.go(-depth);
   };
 
@@ -499,7 +502,7 @@ export default function App() {
         />
       )}
 
-      {card && <CardMaker item={card} onClose={goBack} />}
+      {card && <CardMaker item={card} onClose={goBack} onHome={goHome} />}
 
       {view.name === 'books' && (
         <nav className="fixed inset-x-0 bottom-0 z-10 mx-auto grid max-w-md grid-cols-4 border-t border-stone-200 bg-white">

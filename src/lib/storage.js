@@ -321,19 +321,23 @@ export function safeFilename(name) {
   return name.replace(/[\\/:*?"<>|]/g, '').trim() || '북앤펜';
 }
 
+// Blob(또는 File)을 임시 링크로 내려받습니다. 문서 내려받기와 카드 PNG 저장이 함께 씁니다.
+export function downloadBlob(filename, blob) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
 // 파일 만들기와 내려받기 시작에 오류가 없었으면 true, 있었으면 false를 돌려줍니다.
 // 브라우저가 파일을 실제로 저장했는지는 웹에서 알 수 없으므로, true는 "내려받기를 시작했다"는 뜻입니다.
 export function downloadTextFile(filename, text, mime = 'application/json') {
   try {
-    const blob = new Blob([text], { type: `${mime};charset=utf-8` });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadBlob(filename, new Blob([text], { type: `${mime};charset=utf-8` }));
     return true;
   } catch {
     return false;

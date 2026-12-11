@@ -8,7 +8,7 @@ import ProgressBar from './ProgressBar.jsx';
 import SearchView, { Highlight, buildPattern, findTranscriptions } from './SearchView.jsx';
 import { MonthPicker, loadCalSettings, saveCalSettings } from './CalendarView.jsx';
 import { buildReadingDocument } from '../lib/calendarExport.js';
-import { MAX_PHOTO_BYTES, resizePhoto } from '../lib/cardImage.js';
+import { KAKAO_NOTE, MAX_PHOTO_BYTES, resizePhoto } from '../lib/cardImage.js';
 import { dayKey, dotDate, fileStamp } from '../lib/date.js';
 import {
   ACCENT_OPTIONS,
@@ -957,7 +957,7 @@ const GUIDE = [
   {
     q: '3. 즐겨찾기로 문장 모아 보기',
     a: '필사 옆의 ☆를 누르면 ★가 되고 **즐겨찾기** 탭에 모여요.\n**★를 다시 누르면** 즐겨찾기에서 빠져요. 필사는 지워지지 않아요.\n즐겨찾기 탭에서는 여러 개를 골라 한꺼번에 해제할 수도 있어요.\n즐겨찾기 탭 위쪽의 **다시 읽어 보기**에서는 지난 필사가 하나씩 무작위로 나와요. **다른 글 보기**로 바꾸고, **책 열기**로 그 책으로 갈 수 있어요.\n**카드로 만들기**를 누르면 사진 위에 문장을 얹은 카드 이미지(PNG)를 만들 수 있어요. 책 상세의 필사 옆 **카드**에서도 만들 수 있어요.\n**사진 고르기**로 사진을 넣고 **PNG로 저장**이나 **공유**를 누르세요.\n사진 없이 만들 때는 **바탕색**을 고를 수 있어요.',
-    tip: '긴 필사는 4줄까지만 보여요. **더 보기**를 누르면 펼쳐져요.\n카드 화면에서 고른 사진은 10MB 이하로 골라 주세요. 고른 사진과 카드는 저장하지 않으니, 계속 쓸 사진은 설정의 **카드 기본 사진**에 넣어 두세요.\n카카오톡 링크로 열면 공유나 저장이 안 될 수 있어요. 크롬이나 삼성 인터넷으로 열어 주세요.',
+    tip: '긴 필사는 4줄까지만 보여요. **더 보기**를 누르면 펼쳐져요.\n카드 화면에서 고른 사진은 10MB 이하로 골라 주세요. 고른 사진과 카드는 카드 화면을 닫으면 사라지니, 계속 쓸 사진은 설정의 **카드 기본 사진**에 넣어 두세요.\n' + KAKAO_NOTE.replace('\n', ' '),
   },
   {
     q: '4. 책 찾고 정리하기',

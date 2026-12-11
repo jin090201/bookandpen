@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { loadPhoto, usePhoto, useSettings } from '../lib/storage.js';
+import { downloadBlob, loadPhoto, usePhoto, useSettings } from '../lib/storage.js';
 import {
   CARD_SIZES,
   CARD_COLORS,
   CARD_TONES,
+  KAKAO_NOTE,
   MAX_PHOTO_BYTES,
   canvasToBlob,
   drawCard,
@@ -13,16 +14,13 @@ import {
 } from '../lib/cardImage.js';
 import Chip from './Chip.jsx';
 
-// 공유·저장이 막힐 때 보여 주는 안내입니다(사용 방법 3번과 같은 문장).
-const KAKAO_NOTE =
-  '카카오톡 링크로 열면 공유나 저장이 안 될 수 있어요. 크롬이나 삼성 인터넷으로 열어 주세요.';
 // 카카오톡 내장 브라우저로 열었는지 확인합니다(접속 정보에 KAKAOTALK이 들어 있음).
 // 맞으면 저장 버튼 위에 안내를 눈에 띄게 보여 주고, 버튼은 막지 않습니다.
 const IN_KAKAO = typeof navigator !== 'undefined' && /KAKAOTALK/i.test(navigator.userAgent);
 
 // 필사 하나를 사진 위에 얹어 PNG 카드로 만드는 화면입니다.
 // 사진과 카드는 저장하지 않고, 이 화면을 닫으면 사라집니다.
-export default function CardMaker({ item, onClose }) {
+export default function CardMaker({ item, onClose, onHome }) {
   const settings = useSettings();
   const canvasRef = useRef(null);
   const fileRef = useRef(null);
@@ -89,14 +87,7 @@ export default function CardMaker({ item, onClose }) {
   const save = async () => {
     try {
       const file = await makeFile();
-      const url = URL.createObjectURL(file);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = file.name;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      downloadBlob(file.name, file);
       setMsg('카드를 저장했어요.');
     } catch {
       setMsg('카드를 저장하지 못했어요.');
@@ -138,6 +129,9 @@ export default function CardMaker({ item, onClose }) {
             ← 닫기
           </button>
           <h1 className="ml-3 text-base font-bold">문장 카드 만들기</h1>
+          <button onClick={onHome} className="ml-auto text-sm text-stone-500">
+            첫 화면
+          </button>
         </div>
 
         <canvas
@@ -174,7 +168,7 @@ export default function CardMaker({ item, onClose }) {
               </button>
             )}
             <input ref={fileRef} type="file" accept="image/*" onChange={pickPhoto} className="hidden" />
-            <p className="basis-full pl-12 text-xs text-stone-400">10MB 이하 사진 · 여기서 고른 사진은 저장하지 않아요.</p>
+            <p className="basis-full pl-12 text-xs text-stone-400">10MB 이하 사진만 고를 수 있어요.</p>
           </div>
           {photoSrc ? (
             <div className="flex flex-wrap items-center gap-2">
@@ -212,7 +206,7 @@ export default function CardMaker({ item, onClose }) {
         </div>
 
         {IN_KAKAO && (
-          <p className="mt-4 rounded-lg border-l-4 border-amber-400 bg-amber-400/10 px-3 py-2 text-sm font-semibold leading-relaxed text-stone-700">
+          <p className="mt-4 rounded-lg border-l-4 border-amber-400 bg-amber-400/10 px-3 py-2 whitespace-pre-line text-sm font-semibold leading-relaxed text-stone-700">
             {KAKAO_NOTE}
           </p>
         )}
@@ -227,20 +221,20 @@ export default function CardMaker({ item, onClose }) {
             공유
           </button>
         </div>
-        {msg && <p className="mt-2 text-xs text-stone-600">{msg}</p>}
+        {msg && <p className="mt-2 whitespace-pre-line text-xs text-stone-600">{msg}</p>}
         {/* 설정의 앱 정보·사용 방법과 같은 "-" 목록 모양입니다. */}
         <div className="mt-4 space-y-1 text-sm leading-relaxed text-stone-600">
           {[
-            '저장되는 카드는 PNG 이미지예요.',
+            '만든 카드는 PNG 이미지로 내려받아요.',
             !IN_KAKAO && KAKAO_NOTE,
-            '여기서 고른 사진과 카드는 이 기기에서만 만들고 앱에는 저장하지 않아요.',
+            '고른 사진과 카드는 앱에 남지 않고, 이 화면을 닫으면 사라져요.',
             '책의 문장을 다른 사람에게 보여 줄 때는 저작권에 유의해 주세요.',
           ]
             .filter(Boolean)
             .map((line) => (
               <p key={line} className="flex gap-1.5">
                 <span aria-hidden="true" className="text-stone-400">-</span>
-                <span className="min-w-0 flex-1">{line}</span>
+                <span className="min-w-0 flex-1 whitespace-pre-line">{line}</span>
               </p>
             ))}
         </div>

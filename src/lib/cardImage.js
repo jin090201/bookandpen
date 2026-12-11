@@ -30,6 +30,11 @@ export const CARD_TONES = {
 
 export const MAX_PHOTO_BYTES = 10 * 1024 * 1024; // 사진 10MB
 
+// 카카오톡 내장 브라우저에서 공유·저장이 막힐 때 보여 주는 안내입니다.
+// 카드 화면(노란 상자·메시지·목록)과 사용 방법 3번이 이 문장을 함께 씁니다. 줄바꿈(\n)은 카드 화면에서만 살립니다.
+export const KAKAO_NOTE =
+  '카카오톡 안에서 열면 공유나 저장이 안 될 수 있어요.\n크롬이나 삼성 인터넷으로 열어 주세요.';
+
 // 사진을 긴 변 maxSide 이하로 줄여 JPEG 주소(data URL)로 돌려줍니다.
 export async function resizePhoto(file, maxSide = 1080, quality = 0.8) {
   let bitmap;
