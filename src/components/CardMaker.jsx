@@ -110,16 +110,23 @@ export default function CardMaker({ item, onClose }) {
     navigator.canShare({ files: [file] });
 
   const share = async () => {
+    let file;
     try {
-      const file = await makeFile();
-      if (!canShareFile(file)) {
-        setMsg(KAKAO_NOTE);
-        return;
-      }
+      file = await makeFile();
+    } catch {
+      setMsg('카드를 만들지 못했어요.');
+      return;
+    }
+    // 카카오톡 안에서는 원인(내장 브라우저)을 알리고, 그 밖에는 저장해서 보내도록 안내합니다.
+    if (!canShareFile(file)) {
+      setMsg(IN_KAKAO ? KAKAO_NOTE : '이 브라우저에서는 공유가 안 돼요. PNG로 저장한 뒤 보내 주세요.');
+      return;
+    }
+    try {
       await navigator.share({ files: [file] });
     } catch (err) {
       if (err?.name === 'AbortError') return; // 공유 창을 닫음
-      setMsg(KAKAO_NOTE);
+      setMsg(IN_KAKAO ? KAKAO_NOTE : '공유하지 못했어요. PNG로 저장한 뒤 보내 주세요.');
     }
   };
 
