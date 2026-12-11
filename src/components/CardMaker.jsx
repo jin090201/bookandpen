@@ -221,11 +221,21 @@ export default function CardMaker({ item, onClose }) {
           </button>
         </div>
         {msg && <p className="mt-2 text-xs text-stone-600">{msg}</p>}
-        <div className="mt-3 space-y-1 text-xs leading-relaxed text-stone-400">
-          <p>저장되는 카드는 PNG 이미지예요.</p>
-          {!IN_KAKAO && <p>{KAKAO_NOTE}</p>}
-          <p>여기서 고른 사진과 카드는 이 기기에서만 만들고 앱에는 저장하지 않아요.</p>
-          <p>책의 문장을 다른 사람에게 보여 줄 때는 저작권에 유의해 주세요.</p>
+        {/* 설정의 앱 정보·사용 방법과 같은 "-" 목록 모양입니다. */}
+        <div className="mt-4 space-y-1 text-sm leading-relaxed text-stone-600">
+          {[
+            '저장되는 카드는 PNG 이미지예요.',
+            !IN_KAKAO && KAKAO_NOTE,
+            '여기서 고른 사진과 카드는 이 기기에서만 만들고 앱에는 저장하지 않아요.',
+            '책의 문장을 다른 사람에게 보여 줄 때는 저작권에 유의해 주세요.',
+          ]
+            .filter(Boolean)
+            .map((line) => (
+              <p key={line} className="flex gap-1.5">
+                <span aria-hidden="true" className="text-stone-400">-</span>
+                <span className="min-w-0 flex-1">{line}</span>
+              </p>
+            ))}
         </div>
       </div>
     </div>

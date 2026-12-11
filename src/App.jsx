@@ -360,7 +360,7 @@ export default function App() {
         return (
           <div className="flex items-center gap-2 bg-amber-100 px-4 py-2 text-sm text-amber-900">
             <span className="flex-1">
-              {reasons.join(' ')} 설정 &gt; 데이터에서 백업해 두세요.
+              {reasons.join(' ')} 설정 &gt; 내 기록 관리에서 백업해 두세요.
             </span>
             <button onClick={() => setTab('settings')} className="font-semibold underline">
               설정으로
