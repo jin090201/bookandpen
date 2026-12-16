@@ -190,7 +190,9 @@ export default function ScanEditor({ book, editing, onCancel, onHome, onSave, le
       fail(
         err?.code === 'IMAGE'
           ? '이 사진을 열 수 없어요.\nJPG나 PNG 사진으로 다시 골라 주세요.'
-          : '인식에 실패했어요.\n인터넷 연결(처음 한 번 언어 데이터 내려받기)을 확인하고 다시 시도해 주세요.\n인터넷이 안 될 때는 직접 입력해서 적을 수 있어요.',
+          : !navigator.onLine
+            ? '인터넷이 없어서 글자 인식을 준비하지 못했어요.\n처음 한 번은 인터넷이 필요해요. 연결된 곳에서 다시 시도해 주세요.\n인터넷이 안 될 때는 직접 입력해서 적을 수 있어요.'
+            : '인식에 실패했어요.\n인터넷 연결(처음 한 번 언어 데이터 내려받기)을 확인하고 다시 시도해 주세요.\n인터넷이 안 될 때는 직접 입력해서 적을 수 있어요.',
         err?.code === 'IMAGE' ? 'type' : 'both'
       );
     } finally {

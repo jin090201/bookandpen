@@ -16,6 +16,7 @@ import {
   uid,
 } from './lib/storage.js';
 import { dayKey } from './lib/date.js';
+import { warmUpOcr } from './lib/ocr.js';
 import BookList, { FavoritesView, SettingsView } from './components/BookList.jsx';
 import BookDetail from './components/BookDetail.jsx';
 import ScanEditor from './components/ScanEditor.jsx';
@@ -116,6 +117,18 @@ export default function App() {
     const depth = depthOf(viewRef.current) + (cardRef.current ? 1 : 0);
     if (depth > 0) window.history.go(-depth);
   };
+
+  // 앱을 열고 화면이 한가해지면 글자 인식 준비(엔진·언어 데이터 내려받기)를 한 번 해 둡니다.
+  // 인터넷이 없는 곳에서 처음 인식해도 되게 하려는 것이며, 받을 수 없는 연결이면 건너뜁니다.
+  useEffect(() => {
+    const run = () => warmUpOcr();
+    if ('requestIdleCallback' in window) {
+      const id = requestIdleCallback(run, { timeout: 10000 });
+      return () => cancelIdleCallback(id);
+    }
+    const t = setTimeout(run, 3000);
+    return () => clearTimeout(t);
+  }, []);
 
   useEffect(() => {
     setSaveError(!saveData(data));

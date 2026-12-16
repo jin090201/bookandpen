@@ -22,6 +22,18 @@ function getWorker() {
   return workerPromise;
 }
 
+// 인식을 시키지 않고 엔진과 언어 데이터만 미리 받아 둡니다(서비스 워커가 받은 파일을 저장해 둡니다).
+// 인터넷이 없는 곳에서 처음 인식해도 되도록, 연결이 좋을 때 앱을 열면 한 번 부릅니다. 실패해도 조용히 넘어갑니다.
+// 아래 경우에는 받지 않습니다: 인터넷 없음, 데이터 절약 모드, 느린 연결(2g·3g), 모바일 데이터(요금이 걸릴 수 있음).
+// 연결 종류를 알 수 없는 브라우저(아이폰 사파리 등)는 모바일 데이터인지 구분할 수 없어 받습니다.
+export function warmUpOcr() {
+  if (workerPromise) return; // 이미 받았거나 받는 중
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+  const c = typeof navigator !== 'undefined' ? navigator.connection : null;
+  if (c && (c.saveData || c.type === 'cellular' || /^(slow-2g|2g|3g)$/.test(c.effectiveType || ''))) return;
+  getWorker().catch(() => {}); // 실패하면 getWorker가 다음 시도를 위해 비워 둡니다.
+}
+
 // 진행 중인 인식을 멈춥니다. 엔진(워커)을 끄므로 바로 멈추고, 다음 인식 때 엔진을 새로 켭니다(언어 데이터는 캐시를 씁니다).
 // 진행 중인 인식이 없으면 아무 일도 하지 않습니다. 멈춘 인식은 code가 'CANCELLED'인 오류로 끝납니다.
 export function cancelRecognition() {
